@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>Yaqeen</title>
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<style>
+/* Yaqeen app: light, high-contrast field tool. Palm green + date gold brand, result colours kept separate. */
+@font-face{font-family:Plex;src:url(fonts/plex-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Plex;src:url(fonts/plex-600.woff2) format("woff2");font-weight:500 600}
+@font-face{font-family:Plex;src:url(fonts/plex-700.woff2) format("woff2");font-weight:700}
+@font-face{font-family:PlexAr;src:url(fonts/plexar-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:PlexAr;src:url(fonts/plexar-600.woff2) format("woff2");font-weight:500 600}
+@font-face{font-family:PlexAr;src:url(fonts/plexar-700.woff2) format("woff2");font-weight:700}
+:root{--bg:#F7F5EF;--card:#fff;--line:#DDD8CC;--line2:#ECE7DA;--ink:#15201A;--ink2:#2C3630;--muted:#56605A;--green:#0B6B38;--green2:#074D28;--gold:#B8924A;--goldt:#8A6A2C;--sus:#B54208;--re:#F2C14E;--reInk:#5C4310;--clear:#23405E;--clearBg:#E6EDF4;--grey:#5E6660;--greyBg:#ECEDEA}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.5 Plex,PlexAr,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+html[dir=rtl] body{font-family:PlexAr,Plex,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.ar{font-family:PlexAr,sans-serif}.en{font-family:Plex,sans-serif}
+.num,.ltr{direction:ltr;unicode-bidi:isolate}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--bg);position:relative}
+.top{height:56px;flex:none;display:flex;align-items:center;gap:6px;padding:0 8px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top .brand{display:flex;align-items:center;gap:8px;padding-inline-start:6px}
+.top img{height:30px;width:auto}
+.top b{font-size:18px;color:var(--green);font-family:Plex,sans-serif}
+.top i{font-style:normal;font-size:17px;font-weight:700;color:var(--goldt);font-family:PlexAr,sans-serif}
+.top .sp{flex:1}
+.top .pid{font-size:15px;font-weight:600;color:var(--muted);padding-inline-end:8px}
+.ib{width:48px;height:48px;border:0;background:none;border-radius:12px;display:grid;place-items:center;color:var(--ink2);cursor:pointer;flex:none}
+html[dir=rtl] .ib.back svg{transform:scaleX(-1)}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+.body{flex:1;display:flex;flex-direction:column;gap:20px;padding:24px 20px 8px}
+.foot{flex:none;display:flex;flex-direction:column;gap:8px;padding:12px 20px 22px;position:sticky;bottom:0;background:linear-gradient(rgba(247,245,239,0),var(--bg) 18%)}
+.primary{height:64px;border:0;border-radius:16px;background:var(--green);color:#fff;font-size:20px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.primary:active{background:var(--green2)}
+.primary:disabled{background:#C9CEC9;color:#3F4842;cursor:default}
+.primary small{font-size:15px;font-weight:500;opacity:.9}
+.outline{height:64px;border:2px solid var(--ink);border-radius:16px;background:#fff;font-size:20px;font-weight:700;cursor:pointer;width:100%}
+.link{height:48px;border:0;background:none;color:var(--green);font-size:17px;font-weight:600;cursor:pointer;width:100%}
+.link.grey{color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.lbl{margin:0;font-size:15px;font-weight:600}
+.help{margin:0;font-size:14px;color:var(--muted)}
+.step{margin:0;font-size:14px;font-weight:600;color:var(--goldt);letter-spacing:.04em}
+h1.t{margin:0;font-size:26px;line-height:1.2}
+.banner{background:var(--ink);color:#fff;font-size:14px;padding:8px 12px;border-radius:12px}
+</style>
+<div id="app">
+  <header class="top">
+    <button class="ib back" id="bBack" type="button" aria-label="Back" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="brand"><img src="img/emblem.png" alt=""><b>Yaqeen</b><i>يقين</i></div>
+    <span class="sp"></span>
+    <span class="pid num" id="topPid"></span>
+    <button class="ib" id="bSettings" type="button" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
+  </header>
+
+<style>
+.hero{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding-top:4px}
+.hero img{height:92px;width:auto}
+.hero .nm{display:flex;align-items:baseline;gap:10px}
+.hero .nm b{font-size:30px;color:var(--green);font-family:Plex,sans-serif}
+.hero .nm i{font-style:normal;font-size:28px;font-weight:700;color:var(--goldt);font-family:PlexAr,sans-serif}
+.hero p{margin:0;font-size:16px;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:8px}
+.big-in{height:60px;padding:0 16px;font-size:24px;font-weight:600;background:#fff;border:2px solid #B9B3A4;border-radius:14px;letter-spacing:.02em;direction:ltr;text-align:start}
+html[dir=rtl] .big-in{text-align:right}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{height:56px;border-radius:14px;border:2px solid #B9B3A4;background:#fff;font-size:18px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.srow{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.srow .d{width:12px;height:12px;border-radius:6px;flex:none;background:var(--green)}
+.srow.warn .d{background:var(--sus)}
+.srow span{font-size:16px;font-weight:500}
+.srow small{display:block;font-size:13.5px;color:var(--muted);font-weight:400}
+</style>
+  <section class="screen" id="s-ready">
+    <div class="body">
+      <div class="hero">
+        <img src="img/emblem.png" alt="Yaqeen emblem">
+        <div class="nm"><b>Yaqeen</b><i>يقين</i></div>
+        <p data-i18n="tagline">Listen inside a palm for weevil activity</p>
+      </div>
+      <div class="field">
+        <label class="lbl" for="palm" data-i18n="palmId">Palm ID</label>
+        <input class="big-in" id="palm" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <p class="help" data-i18n="palmHelp">Next free number. Tap to change.</p>
+      </div>
+      <div class="field">
+        <p class="lbl" data-i18n="howLong">How long to listen</p>
+        <div class="seg" id="durSeg"></div>
+      </div>
+      <div class="card srow" id="sensorRow"><span class="d"></span><span id="sensorTxt"></span></div>
+    </div>
+    <div class="foot">
+      <button class="primary" id="bStart" type="button" data-i18n="start">Start</button>
+      <button class="link" id="bHistory" type="button" data-i18n="historyMap">History and map</button>
+    </div>
+  </section>
+
+<style>
+.chk{display:flex;gap:14px;padding:18px}
+.chk .ic{width:40px;height:40px;flex:none;border-radius:20px;display:grid;place-items:center;background:var(--line2);color:var(--ink2);font-weight:700}
+.chk.ok .ic{background:var(--green);color:#fff}
+.chk.bad .ic{background:var(--sus);color:#fff}
+.chk h2{margin:0;font-size:18px;font-weight:600}
+.chk p{margin:4px 0 0;font-size:16px;color:var(--muted)}
+.chk.ok p{color:var(--green);font-weight:600}
+.chk.bad p{color:var(--sus);font-weight:600}
+.bar{height:8px;border-radius:4px;background:var(--line2);overflow:hidden;margin-top:10px}
+.bar>i{display:block;height:100%;width:0;background:var(--green);border-radius:4px;transition:width .2s linear}
+.taps{display:flex;gap:10px;margin-top:10px}
+.taps span{width:44px;height:14px;border-radius:7px;background:var(--line2)}
+.taps span.on{background:var(--gold)}
+.retry{margin-top:10px;height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600;cursor:pointer}
+.spin{width:18px;height:18px;border:3px solid #B9B3A4;border-top-color:var(--green);border-radius:50%;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+  <section class="screen" id="s-check">
+    <div class="body">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <p class="step" data-i18n="step1">STEP 1 OF 2</p>
+        <h1 class="t" data-i18n="checkTitle">Check the sensor</h1>
+        <p class="help" style="font-size:16px" data-i18n="checkIntro">Push the probe into the trunk, then follow the two checks.</p>
+      </div>
+      <p class="banner" id="simNote1" hidden data-i18n="simNote">No sensor app connection: this is a simulated signal for preview.</p>
+      <div class="card chk" id="chkNoise">
+        <div class="ic">1</div>
+        <div style="flex:1">
+          <h2 id="noiseTitle"></h2>
+          <p id="noiseMsg"></p>
+          <div class="bar"><i id="noiseBar"></i></div>
+          <button class="retry" id="noiseRetry" type="button" hidden data-i18n="tryAgain">Try again</button>
+        </div>
+      </div>
+      <div class="card chk" id="chkTaps">
+        <div class="ic">2</div>
+        <div style="flex:1">
+          <h2 data-i18n="tapTitle">Tap the probe 3 times</h2>
+          <div class="taps"><span></span><span></span><span></span></div>
+          <p id="tapMsg"></p>
+          <button class="retry" id="tapRetry" type="button" hidden data-i18n="tryAgain">Try again</button>
+        </div>
+      </div>
+    </div>
+    <div class="foot">
+      <button class="primary" id="bMeasure" type="button" disabled data-i18n="startMeasuring">Start measuring</button>
+      <button class="link grey" id="bCancelCheck" type="button" data-i18n="cancel">Cancel</button>
+    </div>
+  </section>
+
+<style>
+.timer{display:flex;align-items:baseline;justify-content:space-between}
+.timer b{font-size:64px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.timer span{font-size:16px;color:var(--muted)}
+.wave{padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px}
+.wave .h{display:flex;justify-content:space-between;align-items:center}
+.wave h2{margin:0;font-size:16px;font-weight:600}
+.wave .lg{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--sus);font-weight:600}
+.wave canvas{width:100%;height:160px;display:block}
+.stats2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{padding:12px 16px}
+.stat span{display:block;font-size:15px;color:var(--muted);font-weight:500}
+.stat b{display:block;font-size:36px;line-height:1.2;font-variant-numeric:tabular-nums}
+</style>
+  <section class="screen" id="s-measure">
+    <div class="body" style="gap:16px">
+      <div>
+        <p class="step" data-i18n="step2">STEP 2 OF 2 · LISTENING</p>
+        <div class="timer"><b class="num" id="tLeft">0:00</b><span id="tOf"></span></div>
+        <div class="bar"><i id="tBar"></i></div>
+      </div>
+      <p class="banner" id="simNote2" hidden data-i18n="simNote">No sensor app connection: this is a simulated signal for preview.</p>
+      <div class="card wave">
+        <div class="h"><h2 data-i18n="liveSignal">Live signal</h2><span class="lg"><svg width="22" height="6" viewBox="0 0 22 6" aria-hidden="true"><path d="M0 3h22" stroke="#B54208" stroke-width="2" stroke-dasharray="5 4"/></svg><span data-i18n="detLevel">Detection level</span></span></div>
+        <canvas id="cv" aria-label="Live signal"></canvas>
+        <p class="help" data-i18n="dotHelp">Each gold dot is a pulse that crossed the line.</p>
+      </div>
+      <div class="stats2">
+        <div class="card stat"><span data-i18n="pulses">Pulses</span><b id="mPulses">0</b></div>
+        <div class="card stat"><span data-i18n="perMin">Per minute</span><b id="mRate">–</b></div>
+      </div>
+      <p style="margin:0;text-align:center;font-weight:500;color:var(--ink2)" id="mHint" data-i18n="keepStill">Keep the probe still and stay quiet</p>
+    </div>
+    <div class="foot"><button class="outline" id="bStop" type="button" data-i18n="stop">Stop</button></div>
+  </section>
+
+<style>
+.res{display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 22px 28px;border-radius:20px;text-align:center}
+.res h1{margin:0;font-size:29px;line-height:1.18}
+.res p{margin:0;font-size:19px;font-weight:500;line-height:1.35}
+.res.sus{background:var(--sus);color:#fff}
+.res.clear{background:var(--clearBg);border:2px solid #9FB3C8;color:var(--clear)}
+.res.invalid{background:var(--greyBg);border:2px solid #B8BDB8;color:var(--grey)}
+.res.re{background:#FBEFC9;border:2px solid #E2C66E;color:var(--reInk)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.trio div{padding:12px 8px;text-align:center}
+.trio div+div{border-inline-start:1px solid var(--line)}
+.trio span{display:block;font-size:14px;color:var(--muted);font-weight:500}
+.trio b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.meta{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--ink2)}
+.meta div{display:flex;align-items:center;gap:8px}
+details.tech{font-size:14.5px;color:var(--ink2)}
+details.tech summary{cursor:pointer;color:var(--green);font-weight:600;font-size:16px;min-height:44px;display:flex;align-items:center}
+details.tech dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:6px 0 0}
+details.tech dt{color:var(--muted)}details.tech dd{margin:0}
+.note{margin:0;font-size:15px;line-height:1.5;color:var(--ink2)}
+</style>
+  <section class="screen" id="s-result">
+    <div class="body" style="gap:16px">
+      <div class="res" id="resCard"></div>
+      <p class="note" id="resNote" hidden></p>
+      <div class="card trio" id="resTrio"></div>
+      <div class="meta" id="resMeta"></div>
+      <details class="tech"><summary data-i18n="details">Details</summary><dl id="resTech"></dl></details>
+    </div>
+    <div class="foot">
+      <p class="help" id="resSendNote" style="text-align:center" hidden></p>
+      <button class="primary" id="bResMain" type="button"></button>
+      <button class="link" id="bResAgain" type="button" data-i18n="measureAgain">Measure again</button>
+    </div>
+  </section>
+
+<style>
+#s-history .body{padding:0;gap:0}
+.mapbox{position:relative;height:46vh;min-height:300px;background:#D9D3C2;flex:none}
+#map{position:absolute;inset:0}
+.legend{position:absolute;left:10px;top:10px;z-index:2;background:rgba(255,255,255,.95);border-radius:12px;padding:6px 10px;font-size:13px;display:flex;gap:10px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+.dot.sus{background:var(--sus)}.dot.re{background:var(--re);box-shadow:inset 0 0 0 2px var(--reInk)}.dot.clear{background:var(--clearBg);box-shadow:inset 0 0 0 2px var(--clear)}.dot.invalid{background:var(--greyBg);box-shadow:inset 0 0 0 2px var(--grey)}
+.mbtns{position:absolute;right:10px;bottom:30px;z-index:2;display:grid;gap:8px}
+.mbtn{width:46px;height:46px;border-radius:23px;border:0;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer}
+.mbtn[aria-pressed=true]{background:var(--ink);color:#fff}
+.offl{position:absolute;left:50%;transform:translateX(-50%);top:52px;z-index:3;width:max-content;max-width:90%;background:var(--ink);color:#fff;font-size:13.5px;padding:8px 12px;border-radius:10px;text-align:center}
+.zl{background:var(--sus);color:#fff;font:700 12.5px/1 Plex,PlexAr,sans-serif;padding:6px 9px;border-radius:9px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);white-space:nowrap;cursor:pointer}
+.hsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px 14px 4px}
+.hsum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 8px}
+.hsum span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hsum b{font-size:21px;font-variant-numeric:tabular-nums}
+.hsum small{font-size:12px;color:var(--muted);font-weight:600}
+.chips{display:flex;gap:6px;padding:10px 14px 0;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;height:40px;padding:0 13px;border-radius:20px;border:1.5px solid var(--line);background:#fff;font-size:14.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.hlist{list-style:none;margin:10px 14px 0;padding:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.hlist li+li{border-top:1px solid var(--line2)}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px;border:0;background:none;text-align:start;cursor:pointer}
+.row .id{font-weight:600;font-size:16.5px}
+.row .wh{font-size:13.5px;color:var(--muted)}
+.row .st{margin-inline-start:auto;font-size:14.5px;font-weight:700;white-space:nowrap;text-align:end}
+.row .st small{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+.st.sus{color:var(--sus)}.st.re{color:var(--reInk)}.st.clear{color:var(--clear)}.st.invalid{color:var(--grey)}
+.empty{padding:22px 18px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:12px;align-items:center}
+.sbtn{height:48px;padding:0 18px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:600;cursor:pointer;color:var(--ink)}
+</style>
+  <section class="screen" id="s-history">
+    <div class="body">
+      <div class="mapbox">
+        <div id="map" role="region" aria-label="Satellite map of measured palms"></div>
+        <div class="legend" id="legend"></div>
+        <div class="mbtns">
+          <button class="mbtn" id="bLayer" type="button" aria-label="Map or satellite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
+          <button class="mbtn" id="bFit" type="button" aria-label="Show all palms"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+        <div class="offl" id="offl" hidden data-i18n="offline">Satellite imagery needs internet. Palms and zones still work.</div>
+      </div>
+      <div class="hsum" id="hsum"></div>
+      <div class="chips" id="chips"></div>
+      <ul class="hlist" id="hlist"></ul>
+      <div style="height:10px"></div>
+    </div>
+    <div class="foot"><button class="primary" id="bReport" type="button"></button></div>
+  </section>
+
+<style>
+.sgrp{display:flex;flex-direction:column;gap:8px}
+.sgrp h2{margin:0 4px;font-size:14px;font-weight:600;color:var(--goldt);letter-spacing:.04em}
+.srows{background:#fff;border:1px solid var(--line);border-radius:16px}
+.sr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:9px 16px}
+.sr+.sr{border-top:1px solid var(--line2)}
+.sr label,.sr .k{font-size:16.5px}
+.sr .k small,.sr label small{display:block;font-size:13.5px;color:var(--muted)}
+.sr .v{font-size:15.5px;font-weight:600;text-align:end}
+.sr input[type=number],.sr input[type=text],.sr select{height:44px;border:1.5px solid #B9B3A4;border-radius:10px;background:#fff;padding:0 10px;font-size:16px;font-weight:600;width:96px;text-align:center;direction:ltr}
+.sr input[type=text]{width:150px;text-align:start}
+.sr select{width:110px}
+.sw{width:56px;height:32px;border-radius:16px;border:0;padding:3px;background:#9AA39D;display:flex;cursor:pointer;flex:none}
+.sw[aria-checked=true]{background:var(--green);justify-content:flex-end}
+.sw i{width:26px;height:26px;border-radius:13px;background:#fff}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg2 button{height:56px;border-radius:14px;border:2px solid #B9B3A4;background:#fff;font-size:18px;font-weight:600;cursor:pointer}
+.seg2 button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.danger{color:var(--sus)}
+</style>
+  <section class="screen" id="s-settings">
+    <div class="body" id="settingsBody"></div>
+  </section>
+</div>
+
+<style>
+dialog{border:0;padding:0;border-radius:22px;width:min(440px,94vw);max-height:88vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(21,32,26,.5)}
+.dlg{display:flex;flex-direction:column;gap:14px;padding:16px;overflow:auto;max-height:88vh}
+.dlg .res{padding:20px 16px}
+.dlg .res h1{font-size:23px}.dlg .res p{font-size:16px}
+.dlg pre{margin:0;white-space:pre-wrap;font:14px/1.55 Plex,PlexAr,sans-serif;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.dacts{display:flex;flex-wrap:wrap;gap:8px}
+.dacts .primary{height:54px;font-size:17px}
+</style>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+
+<script src="lib/maplibre-gl.js"></script>
+<script src="lib/turf.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
