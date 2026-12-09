@@ -24,6 +24,16 @@ Phones stay in portrait. Tablets (smallest width 600 dp or more) follow the devi
 
 Every push to `main` builds a new APK in GitHub Actions and publishes it under [Releases](https://github.com/Aljohani-Yasir/yaqeen-app/releases). The Version 1 source is kept at the `build-1` tag.
 
+## Web version
+
+**[Open Yaqeen in the browser](https://aljohani-yasir.github.io/yaqeen-app/)** (Chrome or Edge on a laptop, tablet or Android phone).
+
+- The same screens as the app. Plug the UCA202 into the laptop or device and allow the microphone when the browser asks. The page picks the UCA202 ("USB Audio CODEC") and turns echo cancellation, noise suppression and auto gain off.
+- Same processing as the APK: left channel, band-pass, 10 ms frames, same detection rules.
+- **[Preview with a simulated signal](https://aljohani-yasir.github.io/yaqeen-app/#preview)** for demonstrations without a sensor.
+- Measurements are saved in that browser only. A laptop connected to an HDMI screen is an easy way to show the app at an exhibition.
+- Built by `.github/workflows/pages.yml` from `app/src/main/assets/www` plus `web/web-bridge.js`. Web-only changes do not create a new APK release.
+
 ## Hardware chain
 
 Steel probe → 20 mm piezo → two-stage LM358 preamp (×22 / ×245) → Behringer UCA202 **INPUT L** → USB‑C OTG adapter → Android phone.
