@@ -11,11 +11,12 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.yaqeen.rpw"
+        // Version 2 installs as a separate app next to Version 1 (com.yaqeen.rpw).
+        applicationId = "com.yaqeen.rpw.v2"
         minSdk = 24
         targetSdk = 34
         versionCode = buildNumber
-        versionName = "0.1.$buildNumber"
+        versionName = "2.0.$buildNumber"
     }
 
     // A fixed test key kept in the repo, so a new build installs over the old one.

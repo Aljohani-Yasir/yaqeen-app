@@ -319,6 +319,73 @@ dialog::backdrop{background:rgba(21,32,26,.5)}
 </style>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 
+<style>
+/* ---------- tablets ---------- */
+@media (min-width:600px) and (orientation:portrait){
+  #app{max-width:700px}
+  .mapbox{height:50vh}
+}
+/* ---------- landscape (tablets, laptops, HDMI screens): two columns ---------- */
+@media (min-width:760px) and (orientation:landscape){
+  #app{max-width:none}
+  .top{padding:0 18px}
+  .screen.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px;row-gap:18px;align-content:stretch;
+    padding:28px 44px 22px;width:100%;max-width:1280px;margin:0 auto;min-height:calc(100dvh - 56px);flex:none}
+  .screen .body{display:contents}
+  .screen .foot{position:static;background:none;padding:0;grid-column:2;align-self:end}
+  h1.t{font-size:32px}
+
+  #s-ready{grid-template-rows:auto auto auto 1fr auto}
+  #s-ready .hero{grid-column:1;grid-row:1 / -1;justify-content:center;align-self:stretch;gap:14px}
+  #s-ready .hero img{height:190px}
+  #s-ready .hero .nm b{font-size:52px}
+  #s-ready .hero .nm i{font-size:48px}
+  #s-ready .hero p{font-size:20px}
+  #s-ready .field,#s-ready #sensorRow{grid-column:2}
+  #s-ready .foot{grid-row:5}
+
+  #s-check{grid-template-rows:auto auto auto 1fr auto}
+  #s-check .body>div:first-child,#simNote1{grid-column:1 / -1}
+  #chkNoise{grid-column:1;grid-row:3}
+  #chkTaps{grid-column:2;grid-row:3}
+  #s-check .foot{grid-column:1 / -1;grid-row:5;width:100%;max-width:560px;justify-self:center}
+
+  #s-measure.on{grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);grid-template-rows:auto auto auto auto 1fr auto;height:calc(100dvh - 56px);min-height:0}
+  #s-measure .body>div:first-child{grid-column:1;grid-row:1}
+  #simNote2{grid-column:1;grid-row:2}
+  #s-measure .stats2{grid-column:1;grid-row:3}
+  #mHint{grid-column:1;grid-row:4}
+  #s-measure .wave{grid-column:2;grid-row:1 / -1;min-height:0}
+  #s-measure .wave canvas{flex:1 1 auto;height:auto;min-height:220px}
+  #s-measure .foot{grid-column:1;grid-row:6}
+  .timer b{font-size:84px}
+
+  #s-result{grid-template-rows:auto auto auto 1fr auto}
+  #resCard{grid-column:1;grid-row:1 / 4;justify-content:center;min-height:300px}
+  #resNote{grid-column:1;grid-row:4}
+  #resTrio{grid-column:2;grid-row:1}
+  #resMeta{grid-column:2;grid-row:2}
+  #s-result details.tech{grid-column:2;grid-row:3}
+  #s-result .foot{grid-row:5}
+
+  #s-history.on{grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
+    padding:0;column-gap:0;row-gap:0;max-width:none;height:calc(100dvh - 56px);min-height:0}
+  #s-history .mapbox{grid-column:1;grid-row:1 / -1;height:auto;min-height:0}
+  #hsum{grid-column:2;grid-row:1}
+  #chips{grid-column:2;grid-row:2;flex-wrap:wrap}
+  #hlist{grid-column:2;grid-row:3;align-self:start;max-height:100%;overflow:auto;margin:10px 14px}
+  #s-history .body>div:last-child{display:none}
+  #s-history .foot{grid-column:2;grid-row:4;padding:8px 14px 16px;border-inline-start:1px solid var(--line)}
+  #hsum,#chips,#hlist{border-inline-start:0}
+
+  #s-settings.on{grid-template-columns:minmax(0,1fr)}
+  #s-settings .body{display:block;columns:2;column-gap:28px;padding:0}
+  #s-settings .body>h1{column-span:all;margin-bottom:18px}
+  #s-settings .sgrp{break-inside:avoid;margin-bottom:22px}
+
+  dialog{width:min(560px,90vw)}
+}
+</style>
 <script src="lib/maplibre-gl.js"></script>
 <script src="lib/turf.min.js"></script>
 <script src="app.js"></script>

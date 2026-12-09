@@ -143,7 +143,8 @@ window.YQ = {
     if (screen === 'check' || screen === 'measure') { abortSession(); }
     go('ready'); return true;
   },
-  onNative(m) { onNative(m); }
+  onNative(m) { onNative(m); },
+  map() { return map; }
 };
 $('bBack').onclick = () => YQ.back();
 $('bSettings').onclick = () => go('settings');
@@ -670,6 +671,9 @@ function renderSettings() {
   $('sDemo').onclick = () => { if (nDemo) { R = R.filter(r => !r.demo); saveR(); } else loadDemo(); renderSettings(); };
   $('sDelAll').onclick = () => confirmDlg(t('delAllQ', { n: R.length }), () => { R = []; saveR(); $('dlg').close(); renderSettings(); });
 }
+
+/* keep the map and the waveform sized after a rotation */
+addEventListener('resize', () => { if (map) map.resize(); if (P && P.mode === 'measure') drawWave(); });
 
 /* ---------------- start ---------------- */
 applyI18n();

@@ -9,13 +9,20 @@ Android app for the **Yaqeen** EE311 project (KFUPM): early detection of red pal
 
 ## Download the app
 
-**[Download Yaqeen.apk (latest build)](https://github.com/Aljohani-Yasir/yaqeen-app/releases/latest/download/Yaqeen.apk)**
+| Version | What it is | Download |
+|---|---|---|
+| **Version 2 (latest)** | Adds tablet rotation and landscape layouts for every screen. Installs as a separate app, **"Yaqeen v2"**. | [Yaqeen-v2.apk](https://github.com/Aljohani-Yasir/yaqeen-app/releases/latest/download/Yaqeen-v2.apk) |
+| Version 1 | First test build, phone portrait only. App name **"Yaqeen"**. | [Yaqeen.apk (build 1)](https://github.com/Aljohani-Yasir/yaqeen-app/releases/download/build-1/Yaqeen.apk) |
 
-1. Open the link on the Android phone (Android 7.0 or newer).
+Both versions can be installed on the same device side by side, each with its own saved measurements.
+
+1. Open the link on the Android phone or tablet (Android 7.0 or newer).
 2. Open the downloaded file and allow installing from your browser when Android asks.
-3. New builds install over the old one, and saved measurements are kept.
+3. New Version 2 builds install over the previous Version 2 build, and saved measurements are kept.
 
-Every push to `main` builds a new APK in GitHub Actions and publishes it under [Releases](https://github.com/Aljohani-Yasir/yaqeen-app/releases).
+Phones stay in portrait. Tablets (smallest width 600 dp or more) follow the device rotation and switch to two-column layouts in landscape.
+
+Every push to `main` builds a new APK in GitHub Actions and publishes it under [Releases](https://github.com/Aljohani-Yasir/yaqeen-app/releases). The Version 1 source is kept at the `build-1` tag.
 
 ## Hardware chain
 
